@@ -673,12 +673,11 @@ impl WtiLogicalContext {
                 | PK_X
                 | PK_Y
                 | PK_Z
-                | PK_NORMAL_PRESSURE,
+                | PK_NORMAL_PRESSURE
+                | PK_ORIENTATION,
             // TODO: add support for tangential pressure
-            // TODO: add support for pen orientation
             // TODO: add support for pen rotation
             // | PK_TANGENT_PRESSURE
-            // | PK_ORIENTATION
             // | PK_ROTATION,
             packet_mode: 0,
             move_mask: PK_CONTEXT
@@ -691,9 +690,9 @@ impl WtiLogicalContext {
                 | PK_X
                 | PK_Y
                 | PK_Z
-                | PK_NORMAL_PRESSURE,
+                | PK_NORMAL_PRESSURE
+                | PK_ORIENTATION,
             // | PK_TANGENT_PRESSURE
-            // | PK_ORIENTATION
             // | PK_ROTATION,
             btn_dn_mask: 0xFFFFFFFF,
             btn_up_mask: 0xFFFFFFFF,

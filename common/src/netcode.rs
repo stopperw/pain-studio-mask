@@ -19,6 +19,15 @@ pub enum PSMPacketC2S {
         z: i32,
         normal_pressure: i32,
         tangential_pressure: i32,
+        /// Pen azimuth in Wintab units (tenths of a degree, 0..3600, clockwise).
+        #[serde(default)]
+        azimuth: i32,
+        /// Pen altitude in Wintab units (tenths of a degree, 0..900; 900 = perpendicular to the tablet).
+        #[serde(default)]
+        altitude: i32,
+        /// Pen twist in Wintab units (tenths of a degree, 0..3600).
+        #[serde(default)]
+        twist: i32,
     },
     /// Is stylus in proximity?
     Proximity {
@@ -136,6 +145,36 @@ impl Default for Axis {
             max: 65535,
             units: 0,
             resolution: 0x03e8_0000, // 1000.0000
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tablet_event_with_orientation() {
+        let json = r#"{"type":"TabletEvent","status":0,"buttons":1,"x":1,"y":2,"z":0,
+            "normal_pressure":100,"tangential_pressure":0,
+            "azimuth":1234,"altitude":456,"twist":0}"#;
+        match serde_json::from_str::<PSMPacketC2S>(json).unwrap() {
+            PSMPacketC2S::TabletEvent { azimuth, altitude, twist, .. } => {
+                assert_eq!((azimuth, altitude, twist), (1234, 456, 0));
+            }
+            _ => panic!(),
+        }
+    }
+
+    #[test]
+    fn old_client_without_orientation_still_parses() {
+        let json = r#"{"type":"TabletEvent","status":0,"buttons":1,"x":1,"y":2,"z":0,
+            "normal_pressure":100,"tangential_pressure":0}"#;
+        match serde_json::from_str::<PSMPacketC2S>(json).unwrap() {
+            PSMPacketC2S::TabletEvent { azimuth, altitude, twist, .. } => {
+                assert_eq!((azimuth, altitude, twist), (0, 0, 0));
+            }
+            _ => panic!(),
         }
     }
 }
