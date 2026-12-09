@@ -169,6 +169,9 @@ pub fn handle_client(mut socket: TcpStream) -> color_eyre::Result<()> {
                 z,
                 normal_pressure,
                 tangential_pressure,
+                azimuth,
+                altitude,
+                twist,
             } => {
                 let mut state = get_state_or_init().unwrap();
                 let state = state.as_mut().unwrap();
@@ -186,7 +189,11 @@ pub fn handle_client(mut socket: TcpStream) -> color_eyre::Result<()> {
                         z,
                         normal_pressure,
                         tangential_pressure,
-                        orientation: Orientation::default(),
+                        orientation: Orientation {
+                            azimuth,
+                            altitude,
+                            twist,
+                        },
                         rotation: Rotation::default(),
                     }) {
                         error!("Couldn't send the packet! {:?}", err);
@@ -701,8 +708,11 @@ impl Context {
         packet.x = x;
         packet.y = y;
         // This is what Wacom does on tablets without orientation information.
-        // Yet to see any changes caused by this.
-        packet.orientation.altitude = 900;
+        // Only apply it when the client didn't send any tilt (old clients send zeros),
+        // otherwise it would overwrite the real altitude on every packet.
+        if packet.orientation.altitude == 0 && packet.orientation.azimuth == 0 {
+            packet.orientation.altitude = 900;
+        }
 
         debug!("Original WinTab packet: {:?}", packet);
         packet = self.relativize_packet(packet);
